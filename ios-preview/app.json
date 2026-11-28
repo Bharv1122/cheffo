@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "Cheffo Doggo Preview",
+    "slug": "cheffo-doggo-ios-preview",
+    "owner": "reciperebornmobile",
+    "version": "0.1.0",
+    "platforms": [
+      "ios"
+    ],
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "icon": "./assets/icon.png",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.cheffodoggo.app.preview",
+      "buildNumber": "1",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Photograph food labels and ingredients for Cheffo Doggo.",
+        "NSPhotoLibraryUsageDescription": "Choose food and ingredient photos for Cheffo Doggo.",
+        "NSMicrophoneUsageDescription": "Use voice input for Cheffo Doggo cooking questions."
+      }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "09ccb7cb-0070-467d-92b8-e3bcc1abdae6"
+      }
+    }
+  }
+}

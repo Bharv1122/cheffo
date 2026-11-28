@@ -1,0 +1,11 @@
+{
+  "cli": { "version": ">= 16.0.0", "appVersionSource": "local" },
+  "build": {
+    "ios-simulator-preview": {
+      "distribution": "internal",
+      "environment": "preview",
+      "ios": { "simulator": true }
+    },
+    "ios-device-preview": { "distribution": "internal", "environment": "preview" }
+  }
+}
