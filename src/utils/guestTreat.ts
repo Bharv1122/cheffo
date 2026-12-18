@@ -7,10 +7,9 @@
 // funnel, which is the only mechanic either app has that has converted a
 // stranger (scan -> signup in 54 seconds, 2026-07-19).
 //
-// What the guest sees is a PREVIEW, not their free treat: the title, the
-// ingredient count and the first two ingredients. Full ingredients, portions,
-// instructions, supplements and the shopping list stay behind signup, and the
-// one included free treat is still waiting for them once they have an account.
+// The guest sees a preview, not their included free treat: the title, ingredient
+// names and an example step. After signup, the completed dog profile is used
+// to create a complete recipe (which may differ from the preview).
 
 import type { DogProfile, LifeStage } from '../types/dog';
 import type { Recipe } from '../types/recipe';
@@ -116,19 +115,3 @@ export function consumeGuestDog(): Partial<GuestDogInput> | null {
     return null;
   }
 }
-
-/**
- * Additives that commonly show up on a store-bought dog-treat label. Used for
- * the before/after reveal — the same "here's what you're leaving behind" beat
- * that makes the Recipe Reborn funnel land. Kept factual and generic: this is
- * what the category uses, not a claim about any specific brand.
- */
-export const COMMON_TREAT_ADDITIVES = [
-  'BHA',
-  'BHT',
-  'Propylene glycol',
-  'Corn syrup',
-  'Artificial colors',
-  'Glycerin',
-  'Menadione',
-] as const;

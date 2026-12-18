@@ -16,6 +16,7 @@ import {
   Snowflake,
 } from 'lucide-react';
 import { GuestTreat } from '../../components/landing/GuestTreat';
+import type { Recipe } from '../../types/recipe';
 import { isGooglePlayApp, ANDROID_ACCESS_MESSAGE } from '../../utils/distribution';
 
 const SUPPORT_EMAIL = 'support@cheffodoggo.com';
@@ -71,7 +72,7 @@ const STEPS = [
   {
     number: 2,
     title: 'Pick a recipe type',
-    body: 'Choose full meal, weekly batch, topper, treat, or pantry mode. Non-subscribers get one free treat recipe; homemade food recipes require a paid plan.',
+    body: 'Choose full meal, weekly batch, topper, treat, or pantry mode. Free accounts include one complete treat recipe; homemade food recipes require a paid plan.',
   },
   {
     number: 3,
@@ -92,7 +93,7 @@ const RECIPE_TYPES = [
 const FAQ_TEASERS = [
   { q: 'Is this a substitute for veterinary advice?', a: 'No — Cheffo Doggo is educational guidance. Always consult your vet for medical decisions.' },
   { q: 'Why no raw food?', a: 'Cheffo Doggo focuses on cooked recipes, with preparation instructions and ingredient notes to discuss with your veterinarian.' },
-  { q: 'How much does it cost?', a: '$8/month or $59/year. 14-day money-back guarantee. One free treat recipe to try first.', webOnly: true },
+  { q: 'How much does it cost?', a: '$8/month or $59/year. 14-day money-back guarantee. One complete treat recipe with a free account.', webOnly: true },
 ];
 
 function DemoVideo() {
@@ -129,11 +130,12 @@ function DemoVideo() {
 }
 
 export default function LandingPage() {
+  const [guestRecipe, setGuestRecipe] = React.useState<Recipe | null>(null);
   // The Android app shows this same page, minus prices and purchase links
   // (Google Play consumption-only policy). Everything else stays identical.
   const android = isGooglePlayApp();
   return (
-    <div className="min-h-screen bg-[#fffbf5] pb-20 sm:pb-0">
+    <div className={`min-h-screen bg-[#fffbf5]${guestRecipe ? '' : ' pb-24 sm:pb-0'}`}>
       {/* Sticky top nav */}
       <header className="sticky top-0 z-40 border-b border-[#eadfce] bg-[#fffbf5]/95 backdrop-blur-sm">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
@@ -153,7 +155,7 @@ export default function LandingPage() {
               to="/signup"
               className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-2xl bg-[#f97316] px-3 sm:px-4 py-2 text-white font-semibold shadow-sm hover:bg-[#ea6a0c]"
             >
-              Free treat
+              Sign up free
               <ArrowRight size={14} aria-hidden="true" />
             </Link>
           </nav>
@@ -167,8 +169,8 @@ export default function LandingPage() {
             <p className="mb-5 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#97602f]"><Leaf size={15} aria-hidden="true" /> A little homemade. A lot of love.</p>
             <h1 className="text-4xl font-bold leading-[1.06] tracking-tight text-[#2b2118] sm:text-6xl">Homemade meals.<br /><span className="text-[#bd4a0b]">Made for<br className="hidden lg:block" /> your dog.</span></h1>
             <p className="mt-4 sm:mt-6 max-w-lg text-base sm:text-lg leading-relaxed text-[#5f564d]">Fresh ingredients. Portions for your pup. Simple recipes and weekly meal plans to make cooking for your dog feel doable.</p>
-            <a href="#free-treat" className="mt-5 sm:mt-7 inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-[#bd4a0b] px-7 py-3.5 font-bold text-white shadow-sm hover:bg-[#993b09]">Try a free treat recipe <ArrowRight size={18} aria-hidden="true" /></a>
-            <p className="mt-3 text-sm text-[#756657]">Preview first. No card needed.</p>
+            <p id="hero-treat-account-note" className="mt-4 text-sm text-[#756657]">Preview without signing up. A free account is required for one complete treat recipe. No card needed.</p>
+            <a href="#free-treat" aria-describedby="hero-treat-account-note" className="mt-3 inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-[#bd4a0b] px-7 py-3.5 font-bold text-white shadow-sm hover:bg-[#993b09]">Preview a free treat <ArrowRight size={18} aria-hidden="true" /></a>
             <div className="mt-5 sm:mt-8 flex items-center gap-3 border-t border-[#e3d4c2] pt-5 text-[#3e4933]"><CalendarDays size={24} aria-hidden="true" /><div><p className="font-bold">Cook once. Feed all week.</p><p className="text-sm text-[#756657]">Your plan, shopping list, and freezer portions.</p></div></div>
           </div>
           <div className="relative pb-9">
@@ -189,8 +191,8 @@ export default function LandingPage() {
       </section>
       <section id="free-treat" className="scroll-mt-24 px-5 py-14 sm:py-20">
         <div className="mx-auto grid max-w-6xl items-center gap-9 lg:grid-cols-[0.8fr_1.2fr]">
-          <div><p className="text-xs font-bold uppercase tracking-[0.16em] text-[#97602f]">Start with something small</p><h2 className="mt-3 text-3xl font-bold tracking-tight text-[#2b2118] sm:text-4xl">A treat with<br />their name on it.</h2><p className="mt-4 max-w-md leading-relaxed text-[#5f564d]">Tell us a little about your dog to see a real treat idea. Create a free account when you’re ready for the amounts and steps.</p><p className="mt-4 text-sm text-[#756657]">One free treat recipe. Meal plans and weekly batches are included with Premium.</p></div>
-          <GuestTreat />
+          <div><p className="text-xs font-bold uppercase tracking-[0.16em] text-[#97602f]">Start with something small</p><h2 className="mt-3 text-3xl font-bold tracking-tight text-[#2b2118] sm:text-4xl">A treat with<br />their name on it.</h2><p className="mt-4 max-w-md leading-relaxed text-[#5f564d]">Tell us a little about your dog to preview a treat idea. Create a free account to make a complete recipe with exact amounts and steps; the recipe may differ based on your completed dog profile.</p><p className="mt-4 text-sm text-[#756657]">One complete treat recipe per free account. Meal plans and weekly batches are included with Premium.</p></div>
+          <GuestTreat recipe={guestRecipe} onRecipeChange={setGuestRecipe} />
         </div>
       </section>
       {/* Batch cooking: cook once, feed all week */}
@@ -344,7 +346,7 @@ export default function LandingPage() {
         <div className="mx-auto max-w-3xl text-center">
           <h2 className="text-3xl font-bold text-[#2b2118]">Start with a treat. Stay for mealtime.</h2>
           <p className="mt-2 text-[#7f7469]">
-            Non-subscribers get exactly one free treat recipe. Full meals, weekly batches,
+            Free accounts include exactly one complete treat recipe. Full meals, weekly batches,
             toppers, pantry food recipes, and vet packets require a paid plan.
           </p>
           <div className="mt-8 grid gap-4 sm:grid-cols-3 max-w-4xl mx-auto">
@@ -409,14 +411,14 @@ export default function LandingPage() {
           <h2 className="text-3xl font-bold text-[#2b2118]">Ready to cook for your dog?</h2>
           <p className="mt-3 text-[#5f564d]">
             {android
-              ? 'Try the free treat recipe first, then sign in for everything included with your account.'
-              : 'Try the free treat recipe first, then subscribe for homemade meals and weekly batches.'}
+              ? 'Create a free account for one complete personalized treat recipe, or sign in for everything included with your account.'
+              : 'Create a free account for one complete personalized treat recipe. Homemade meals and weekly batches require Premium.'}
           </p>
           <Link
             to="/signup"
             className="mt-6 inline-flex items-center gap-2 rounded-2xl bg-[#f97316] px-6 py-3 text-base font-semibold text-white shadow-sm hover:bg-[#ea6a0c]"
           >
-            Get started — try one free treat recipe
+            Create a free account
             <ArrowRight size={16} aria-hidden="true" />
           </Link>
         </div>
@@ -452,11 +454,12 @@ export default function LandingPage() {
           </p>
         </div>
       </footer>
-      <div className="fixed inset-x-0 bottom-0 z-50 border-t border-[#eadfce] bg-[#fffbf5]/95 p-3 shadow-[0_-8px_24px_rgba(43,33,24,0.12)] backdrop-blur-sm sm:hidden">
+      {!guestRecipe && <div className="fixed inset-x-0 bottom-0 z-50 border-t border-[#eadfce] bg-[#fffbf5]/95 p-3 shadow-[0_-8px_24px_rgba(43,33,24,0.12)] backdrop-blur-sm sm:hidden">
         <div className="mx-auto max-w-md">
-          <a href="#free-treat" className="flex min-h-11 items-center justify-center rounded-full bg-[#bd4a0b] px-3 text-sm font-semibold text-white shadow-sm">Try a free treat recipe</a>
+          <p id="mobile-treat-account-note" className="mb-1 text-center text-xs text-[#756657]">Full recipe requires a free account.</p>
+          <a href="#free-treat" aria-describedby="mobile-treat-account-note" className="flex min-h-11 items-center justify-center rounded-full bg-[#bd4a0b] px-3 text-sm font-semibold text-white shadow-sm">Preview a free treat</a>
         </div>
-      </div>
+      </div>}
     </div>
   );
 }

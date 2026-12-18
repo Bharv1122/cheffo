@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ChefHat, Leaf, Lock, ShieldAlert, Sparkles } from 'lucide-react';
+import { ChefHat, Lock, Sparkles } from 'lucide-react';
 import type { LifeStage } from '../../types/dog';
 import type { Recipe } from '../../types/recipe';
 import {
-  COMMON_TREAT_ADDITIVES,
   generateGuestTreat,
   stashGuestDogForSignup,
 } from '../../utils/guestTreat';
@@ -20,18 +19,19 @@ const LIFE_STAGES: Array<{ value: LifeStage; label: string }> = [
  * The logged-out funnel: a personalized treat preview with no account.
  *
  * Everything here runs in the browser — Cheffo generates treat text from vetted
- * templates client-side, so this costs nothing per visitor and has no abuse
- * surface. The visitor sees enough to believe it (their dog's name, their dog's
- * safe daily amount, the real recipe title, zero additives) and signs up for the
- * part that takes work (amounts, method, supplements, shopping list).
+ * templates client-side. Guests see an idea, ingredient names and an example
+ * step. A free account lets them create one complete personalized treat recipe
+ * using their completed dog profile; it may differ from the preview.
  */
-export function GuestTreat() {
+export function GuestTreat({ recipe, onRecipeChange }: {
+  recipe: Recipe | null;
+  onRecipeChange: (recipe: Recipe | null) => void;
+}) {
   const [name, setName] = useState('');
   const [weight, setWeight] = useState('');
   const [lifeStage, setLifeStage] = useState<LifeStage>('adult');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [recipe, setRecipe] = useState<Recipe | null>(null);
 
   const weightNum = Number(weight);
   const weightValid = Number.isFinite(weightNum) && weightNum >= 2 && weightNum <= 250;
@@ -51,7 +51,7 @@ export function GuestTreat() {
         weightLbs: weightNum,
         lifeStage,
       });
-      setRecipe(generated);
+      onRecipeChange(generated);
       void trackFunnelEvent('preview_started');
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not build a treat. Please try again.');
@@ -66,51 +66,17 @@ export function GuestTreat() {
 
   if (recipe) {
     const visibleStep = recipe.instructions[0];
-    const hiddenStepCount = Math.max(0, recipe.instructions.length - 1);
 
     return (
       <div className="mx-auto max-w-2xl rounded-3xl border border-[#eadfce] bg-white p-5 text-left shadow-xl sm:p-7">
-        {/* Before / after: what the bag has vs. what this recipe has */}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_auto_1fr] sm:items-stretch">
-          <div className="rounded-2xl bg-[#fdf1f1] p-4">
-            <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[#c0392b]">
-              <ShieldAlert size={14} aria-hidden="true" />
-              A typical store-bought treat
-            </p>
-            <p className="mt-1 text-2xl font-bold text-[#c0392b]">
-              {COMMON_TREAT_ADDITIVES.length} common additives
-            </p>
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {COMMON_TREAT_ADDITIVES.map(additive => (
-                <span
-                  key={additive}
-                  className="rounded-full bg-[#f8dcd8] px-2 py-0.5 text-xs font-medium text-[#a5342a]"
-                >
-                  {additive}
-                </span>
-              ))}
-            </div>
-          </div>
-          <div className="flex items-center justify-center py-1 sm:px-2">
-            <span className="rounded-full bg-[#ffe8cf] p-2">
-              <ArrowRight size={18} className="rotate-90 text-[#f97316] sm:rotate-0" aria-hidden="true" />
-            </span>
-          </div>
-          <div className="rounded-2xl bg-[#eaf6ea] p-4">
-            <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[#2f8e56]">
-              <Leaf size={14} aria-hidden="true" />
-              {dogLabel}&rsquo;s treat
-            </p>
-            <p className="mt-1 text-2xl font-bold text-[#2f8e56]">0 additives</p>
-            <p className="mt-2 text-sm text-[#5f564d]">
-              {recipe.ingredients.length} real{' '}
-              {recipe.ingredients.length === 1 ? 'ingredient' : 'ingredients'} from the grocery store.
-            </p>
-          </div>
-        </div>
-
-        {/* The recipe itself */}
-        <h3 className="mt-5 text-2xl font-bold text-[#2b2118]">{recipe.name}</h3>
+        <p className="text-xs font-semibold uppercase tracking-wide text-[#97602f]">
+          {dogLabel}&rsquo;s treat preview
+        </p>
+        <h3 className="mt-2 text-2xl font-bold text-[#2b2118]">{recipe.name}</h3>
+        <p className="mt-2 text-sm text-[#5f564d]">
+          {recipe.ingredients.length}{' '}
+          {recipe.ingredients.length === 1 ? 'ingredient' : 'ingredients'} in this recipe idea
+        </p>
         <ul className="mt-3 space-y-1">
           {recipe.ingredients.map(ingredient => (
             <li key={ingredient.ingredientId} className="flex items-start gap-2 text-[#3a302a]">
@@ -122,46 +88,39 @@ export function GuestTreat() {
           ))}
         </ul>
 
-        {/* Gate the part that takes real work: amounts, method, portioning.
-            We blur ACTUAL withheld content — never invented filler rows. */}
-        <div className="mt-4 rounded-2xl border border-[#eadfce] bg-[#fffaf3] p-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#9c8568]">How to make it</p>
-          <p className="mt-2 text-sm text-[#3a302a]">
-            <span className="font-semibold">1.</span> {visibleStep?.instruction}
-          </p>
-          {hiddenStepCount > 0 && (
-            <p className="mt-1 select-none text-sm text-[#3a302a] blur-[3px]" aria-hidden="true">
-              {recipe.instructions[1]?.instruction}
-            </p>
-          )}
-          <p className="mt-3 text-xs text-[#9c8568]">
-            {hiddenStepCount > 0 && `+${hiddenStepCount} more steps, `}exact amounts, and{' '}
-            {dogLabel}&rsquo;s safe daily treat limit unlock with a free account.
-          </p>
-        </div>
+        {visibleStep && (
+          <div className="mt-4 rounded-2xl border border-[#eadfce] bg-[#fffaf3] p-4">
+            <p className="text-xs font-semibold uppercase tracking-wide text-[#9c8568]">Example preparation step</p>
+            <p className="mt-2 text-sm text-[#3a302a]">{visibleStep.instruction}</p>
+          </div>
+        )}
 
         <div className="mt-4 rounded-2xl border-2 border-[#f4ddc1] bg-[#fff6ec] p-5 text-center">
           <Lock size={24} className="mx-auto text-[#f97316]" aria-hidden="true" />
-          <p className="mt-2 font-semibold text-[#2b2118]">
-            Create a free account to get the full recipe
-          </p>
-          <p className="mt-1 text-sm text-[#7e6b54]">
-            Portions scaled to {dogLabel}&rsquo;s {weightNum} lbs, step-by-step method, and a shopping
-            list. No card needed.
-          </p>
+          <div id="guest-treat-account-note">
+            <p className="mt-2 font-semibold text-[#2b2118]">
+              A free account is required for a complete recipe
+            </p>
+            <p className="mt-1 text-sm text-[#7e6b54]">
+              Create one free personalized treat recipe with exact amounts, portions, steps, and a shopping
+              list. Your recipe is generated from your completed dog profile and may differ from this
+              preview. No card needed.
+            </p>
+          </div>
           <Link
             to="/signup?src=guest-treat"
             onClick={handleUnlock}
+            aria-describedby="guest-treat-account-note"
             className="mt-4 inline-flex items-center gap-2 rounded-2xl bg-[#f97316] px-6 py-3 font-semibold text-white shadow-sm hover:bg-[#ea6a0c]"
           >
             <Sparkles size={16} aria-hidden="true" />
-            Unlock {dogLabel}&rsquo;s recipe — free
+            Create a free account
           </Link>
         </div>
 
         <button
           type="button"
-          onClick={() => setRecipe(null)}
+          onClick={() => onRecipeChange(null)}
           className="mt-3 w-full text-sm text-[#9c9288] hover:text-[#5f564d]"
         >
           ← Try a different dog
@@ -176,10 +135,10 @@ export function GuestTreat() {
       className="mx-auto max-w-2xl rounded-3xl border border-[#eadfce] bg-white p-5 text-left shadow-xl sm:p-7"
     >
       <h2 className="text-center text-xl font-bold text-[#2b2118]">
-        Preview a personalized treat idea — free, no signup
+        Preview a personalized treat idea — no signup
       </h2>
-      <p className="mt-1 text-center text-sm text-[#7f7469]">
-        See the recipe title and ingredients now. A free account unlocks exact amounts, portions, and every step.
+      <p id="guest-preview-account-note" className="mt-1 text-center text-sm text-[#7f7469]">
+        See an idea and its ingredients now. A free account is required to create one complete personalized treat recipe.
       </p>
 
       {/* Side by side even on phones — stacking these pushed the submit button
@@ -243,11 +202,12 @@ export function GuestTreat() {
 
       <button
         type="submit"
+        aria-describedby="guest-preview-account-note"
         disabled={loading || !weightValid}
         className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#f97316] px-6 py-3.5 text-base font-semibold text-white shadow-sm hover:bg-[#ea6a0c] disabled:cursor-not-allowed disabled:opacity-50"
       >
         {loading ? (
-          'Building the recipe…'
+          'Building the preview…'
         ) : (
           <>
             <ChefHat size={18} aria-hidden="true" />
@@ -256,7 +216,7 @@ export function GuestTreat() {
         )}
       </button>
       <p className="mt-2 text-center text-xs text-[#9c9288]">
-        No account, no card. Your dog&rsquo;s details stay in this browser.
+        No account or card needed for the preview. Your dog&rsquo;s details stay in this browser.
       </p>
     </form>
   );
