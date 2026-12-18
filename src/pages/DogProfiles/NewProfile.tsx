@@ -43,7 +43,7 @@ export default function NewProfilePage() {
             {isFirstDog && (
               <p className="font-semibold text-[#5b4a37]">
                 {guestDog?.weightLbs
-                  ? `We carried ${prefilledName || 'your dog'} over from the recipe you just saw — check the details below and the full recipe is yours. 🦴`
+                  ? `We carried ${prefilledName || 'your dog'}’s details over from your preview — check the details below to create your first complete treat recipe. 🦴`
                   : "Let's meet your dog — about 30 seconds, and your first treat recipe is on the house. 🦴"}
               </p>
             )}

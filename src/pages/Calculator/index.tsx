@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Calculator } from 'lucide-react';
 import { Header } from '../../components/layout/Header';
@@ -38,6 +38,15 @@ const DEFAULT_DOG: MockDog = {
 };
 
 export default function CalculatorPage() {
+  // The SPA retains window scroll when arriving from longer pages. Reset only
+  // on Calculator entry, after its lazy-loaded content mounts. The next
+  // frame also covers native back/forward scroll restoration after popstate.
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+    const frame = window.requestAnimationFrame(() => window.scrollTo(0, 0));
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
+
   const { isAuthenticated } = useAuth();
   const { activeProfile } = useDogProfiles();
   const trackedPreview = useRef(false);
