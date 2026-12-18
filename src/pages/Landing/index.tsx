@@ -16,6 +16,7 @@ import {
   Snowflake,
 } from 'lucide-react';
 import { GuestTreat } from '../../components/landing/GuestTreat';
+import type { Recipe } from '../../types/recipe';
 import { isGooglePlayApp, ANDROID_ACCESS_MESSAGE } from '../../utils/distribution';
 
 const SUPPORT_EMAIL = 'support@cheffodoggo.com';
@@ -129,11 +130,12 @@ function DemoVideo() {
 }
 
 export default function LandingPage() {
+  const [guestRecipe, setGuestRecipe] = React.useState<Recipe | null>(null);
   // The Android app shows this same page, minus prices and purchase links
   // (Google Play consumption-only policy). Everything else stays identical.
   const android = isGooglePlayApp();
   return (
-    <div className="min-h-screen bg-[#fffbf5] pb-24 sm:pb-0">
+    <div className={`min-h-screen bg-[#fffbf5]${guestRecipe ? '' : ' pb-24 sm:pb-0'}`}>
       {/* Sticky top nav */}
       <header className="sticky top-0 z-40 border-b border-[#eadfce] bg-[#fffbf5]/95 backdrop-blur-sm">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
@@ -190,7 +192,7 @@ export default function LandingPage() {
       <section id="free-treat" className="scroll-mt-24 px-5 py-14 sm:py-20">
         <div className="mx-auto grid max-w-6xl items-center gap-9 lg:grid-cols-[0.8fr_1.2fr]">
           <div><p className="text-xs font-bold uppercase tracking-[0.16em] text-[#97602f]">Start with something small</p><h2 className="mt-3 text-3xl font-bold tracking-tight text-[#2b2118] sm:text-4xl">A treat with<br />their name on it.</h2><p className="mt-4 max-w-md leading-relaxed text-[#5f564d]">Tell us a little about your dog to preview a treat idea. Create a free account to make a complete recipe with exact amounts and steps; the recipe may differ based on your completed dog profile.</p><p className="mt-4 text-sm text-[#756657]">One complete treat recipe per free account. Meal plans and weekly batches are included with Premium.</p></div>
-          <GuestTreat />
+          <GuestTreat recipe={guestRecipe} onRecipeChange={setGuestRecipe} />
         </div>
       </section>
       {/* Batch cooking: cook once, feed all week */}
@@ -452,12 +454,12 @@ export default function LandingPage() {
           </p>
         </div>
       </footer>
-      <div className="fixed inset-x-0 bottom-0 z-50 border-t border-[#eadfce] bg-[#fffbf5]/95 p-3 shadow-[0_-8px_24px_rgba(43,33,24,0.12)] backdrop-blur-sm sm:hidden">
+      {!guestRecipe && <div className="fixed inset-x-0 bottom-0 z-50 border-t border-[#eadfce] bg-[#fffbf5]/95 p-3 shadow-[0_-8px_24px_rgba(43,33,24,0.12)] backdrop-blur-sm sm:hidden">
         <div className="mx-auto max-w-md">
           <p id="mobile-treat-account-note" className="mb-1 text-center text-xs text-[#756657]">Full recipe requires a free account.</p>
           <a href="#free-treat" aria-describedby="mobile-treat-account-note" className="flex min-h-11 items-center justify-center rounded-full bg-[#bd4a0b] px-3 text-sm font-semibold text-white shadow-sm">Preview a free treat</a>
         </div>
-      </div>
+      </div>}
     </div>
   );
 }

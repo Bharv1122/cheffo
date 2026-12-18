@@ -23,13 +23,15 @@ const LIFE_STAGES: Array<{ value: LifeStage; label: string }> = [
  * step. A free account lets them create one complete personalized treat recipe
  * using their completed dog profile; it may differ from the preview.
  */
-export function GuestTreat() {
+export function GuestTreat({ recipe, onRecipeChange }: {
+  recipe: Recipe | null;
+  onRecipeChange: (recipe: Recipe | null) => void;
+}) {
   const [name, setName] = useState('');
   const [weight, setWeight] = useState('');
   const [lifeStage, setLifeStage] = useState<LifeStage>('adult');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [recipe, setRecipe] = useState<Recipe | null>(null);
 
   const weightNum = Number(weight);
   const weightValid = Number.isFinite(weightNum) && weightNum >= 2 && weightNum <= 250;
@@ -49,7 +51,7 @@ export function GuestTreat() {
         weightLbs: weightNum,
         lifeStage,
       });
-      setRecipe(generated);
+      onRecipeChange(generated);
       void trackFunnelEvent('preview_started');
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not build a treat. Please try again.');
@@ -118,7 +120,7 @@ export function GuestTreat() {
 
         <button
           type="button"
-          onClick={() => setRecipe(null)}
+          onClick={() => onRecipeChange(null)}
           className="mt-3 w-full text-sm text-[#9c9288] hover:text-[#5f564d]"
         >
           ← Try a different dog

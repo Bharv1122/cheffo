@@ -120,11 +120,33 @@ async function assertCalculatorTop(page) {
         assert.match(await result.innerText(), new RegExp(`${count} ingredients? in this recipe idea`));
         await assertDisclosureBeforeLink(page, 'a[aria-describedby="guest-treat-account-note"]');
         await assertNoHorizontalOverflow(page, `${viewport.width} preview`);
+        let expectedDog = { name: 'Cooper', weightLbs: 45, lifeStage: 'senior' };
+        if (viewport.width < 640) {
+          const mobileCta = page.locator('a[aria-describedby="mobile-treat-account-note"]');
+          assert.equal(await mobileCta.isVisible(), false, 'mobile preview bar must be hidden after generation');
+          assert.equal(await page.locator('#mobile-treat-account-note').isVisible(), false);
+          await result.getByRole('button', { name: /Try a different dog/ }).click();
+          await form.waitFor();
+          await assertDisclosureBeforeLink(page, 'a[aria-describedby="mobile-treat-account-note"]');
+          const sticky = await mobileCta.boundingBox();
+          assert.ok(sticky.y >= 0 && sticky.y + sticky.height <= viewport.height, 'mobile CTA must return in the viewport');
+          await form.getByLabel(/Dog’s name/).fill('Fixture Pup');
+          await form.getByLabel('Weight (lbs)').fill('30');
+          await form.getByRole('button', { name: 'Adult (1–7)' }).click();
+          await preview.click();
+          await signup.waitFor();
+          assert.match(await result.innerText(), /Fixture Pup’s treat preview/i);
+          assert.equal(await mobileCta.isVisible(), false, 'mobile preview bar must stay hidden on subsequent previews');
+          await assertDisclosureBeforeLink(page, 'a[aria-describedby="guest-treat-account-note"]');
+          await assertNoHorizontalOverflow(page, `${viewport.width} regenerated preview`);
+          expectedDog = { name: 'Fixture Pup', weightLbs: 30, lifeStage: 'adult' };
+          console.log(`PASS ${viewport.width}×${viewport.height}: mobile preview bar hides, returns on reset, and hides again`);
+        }
         assert.equal(await signup.getAttribute('href'), '/signup?src=guest-treat');
         await signup.click();
         await page.getByRole('heading', { name: 'Create your Cheffo Doggo account' }).waitFor();
         assert.deepEqual(await page.evaluate(() => JSON.parse(sessionStorage.getItem('cheffo:guest-dog'))),
-          { name: 'Cooper', weightLbs: 45, lifeStage: 'senior' });
+          expectedDog);
         assert.equal(await page.evaluate(() => localStorage.getItem('cheffo_src')), 'guest-treat');
         assert.ok(events.some(event => event.event === 'preview_started'), 'preview analytics preserved');
         await page.goto(base);
@@ -160,8 +182,14 @@ async function assertCalculatorTop(page) {
       assert.equal(await android.page.getByRole('link', { name: 'Pricing', exact: true }).count(), 0);
       assert.doesNotMatch(await android.page.locator('body').innerText(), /\$8|\$59|Subscribe for weekly batches/);
       await assertNoHorizontalOverflow(android.page, 'Android landing');
+      const androidForm = android.page.locator('#free-treat form');
+      await androidForm.getByLabel('Weight (lbs)').fill('30');
+      await androidForm.getByRole('button', { name: /Preview .* treat/ }).click();
+      await android.page.locator('#free-treat').getByRole('link', { name: 'Create a free account' }).waitFor();
+      assert.equal(await android.page.locator('a[aria-describedby="mobile-treat-account-note"]').isVisible(), false);
+      assert.doesNotMatch(await android.page.locator('body').innerText(), /\$8|\$59|Subscribe for weekly batches/);
       assert.deepEqual(android.errors, []);
-      console.log('PASS Android distribution: disclosure visible, no pricing or purchase links');
+      console.log('PASS Android distribution: disclosure visible before preview, bar hides afterward, no pricing or purchase links');
     } finally { await android.context.close(); }
 
     const signedIn = await openFixture(browser, { width: 1280, height: 800 }, true);
