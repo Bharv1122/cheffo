@@ -34,7 +34,7 @@ function fixture(file,{floating=false,replyStatus='error',unexpected=false,hold=
    if(name.endsWith('/safetyValidator'))return {SHORT_VET_DISCLAIMER:'Synthetic disclaimer'};
    if(name.endsWith('/chatRecipeConverter'))return {};
    if(name.endsWith('/storage'))return {generateId:()=>`test-${Math.random()}`};
-   if(name.endsWith('/distribution'))return {isGooglePlayApp:()=>true,ANDROID_ACCESS_MESSAGE:'Synthetic access message'};
+   if(name.endsWith('/distribution'))return {isStoreApp:()=>true,STORE_ACCESS_MESSAGE:'Synthetic access message'};
    if(name.endsWith('/ReportContentButton'))return {ReportContentButton:()=>React.createElement('button',{'data-report':'present'},'Report reply')};
    throw Error('Unexpected fixture dependency: '+name);
  }};

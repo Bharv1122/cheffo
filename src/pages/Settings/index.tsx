@@ -9,7 +9,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useSubscription } from '../../hooks/useSubscription';
 import { supabase } from '../../lib/supabase';
 
-import { isGooglePlayApp, ANDROID_ACCESS_MESSAGE } from '../../utils/distribution';
+import { isStoreApp, STORE_ACCESS_MESSAGE } from '../../utils/distribution';
 import { openBillingPortal } from '../../utils/billingPortal';
 
 const SUPPORT_EMAIL = 'support@cheffodoggo.com';
@@ -162,9 +162,9 @@ export default function SettingsPage() {
               {portalError}
             </p>
           )}
-          {isGooglePlayApp() ? (
+          {isStoreApp() ? (
             <div className="mt-2 text-sm text-[#6f6459]">
-              <p>{ANDROID_ACCESS_MESSAGE}</p>
+              <p>{STORE_ACCESS_MESSAGE}</p>
               <a className="mt-3 inline-block text-[#a34c11] underline" href={`mailto:${SUPPORT_EMAIL}?subject=Cancel%20existing%20subscription`}>Contact support to cancel an existing subscription</a>
             </div>
           ) : billingProblem ? (

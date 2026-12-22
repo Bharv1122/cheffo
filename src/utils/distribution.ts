@@ -20,9 +20,12 @@ if (typeof window !== 'undefined') {
   }
 }
 
-export function isGooglePlayApp(): boolean { return googlePlay; }
-export const ANDROID_ACCESS_MESSAGE = 'This Android version supports free features and access already included with your account. Purchases and payment changes are not available in the app.';
+// Native iOS build 2 supplies this identifier on every first-party navigation.
+// This only restricts web checkout. It never changes subscription entitlements.
+const iosApp = typeof navigator !== 'undefined' && /\bCheffoDoggoIOS\/\d+/.test(navigator.userAgent);
+export function isStoreApp(): boolean { return googlePlay || iosApp; }
+export const STORE_ACCESS_MESSAGE = 'This version supports free features and access already included with your account. Purchases and payment changes are not available in the app.';
 
 export function requireWebBilling(): void {
-  if (googlePlay) throw new Error('Purchases and payment changes are not available in this Android app.');
+  if (isStoreApp()) throw new Error('Purchases and payment changes are not available in this app.');
 }

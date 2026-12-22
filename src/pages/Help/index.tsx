@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ChevronDown, Mail, ChefHat, ShieldCheck, Stethoscope, CreditCard, Lock } from 'lucide-react';
 
-import { isGooglePlayApp, ANDROID_ACCESS_MESSAGE } from '../../utils/distribution';
+import { isStoreApp, STORE_ACCESS_MESSAGE } from '../../utils/distribution';
 import { hardBlockedNames } from '../../data/toxicIngredients';
 
 const SUPPORT_EMAIL = 'support@cheffodoggo.com';
@@ -188,7 +188,7 @@ const CATEGORIES: Category[] = [
         a: (
           <p>
             Free users get one treat recipe as a taste. Everything else is Premium.
-            {!isGooglePlayApp() && <> There's no traditional free trial — instead we offer a
+            {!isStoreApp() && <> There's no traditional free trial — instead we offer a
             14-day money-back guarantee. If Premium isn't right for you and your dog, email us within 14 days for a full refund. No
             questions asked.</>}
           </p>
@@ -315,14 +315,14 @@ export default function HelpPage() {
         </a>
 
         <div className="mt-8 space-y-6">
-          {isGooglePlayApp() && <section className="doggo-card p-5">
+          {isStoreApp() && <section className="doggo-card p-5">
             <h2 className="text-lg font-semibold">Account access on Android</h2>
-            <p className="mt-3 text-sm text-[#5f564d]">{ANDROID_ACCESS_MESSAGE}</p>
+            <p className="mt-3 text-sm text-[#5f564d]">{STORE_ACCESS_MESSAGE}</p>
             <p className="mt-2 text-sm text-[#5f564d]">For help with existing access, cancellation, or refunds, email support with your account email. Refresh Settings to check your current plan.</p>
           </section>}
           {CATEGORIES.map(category => ({
             ...category,
-            questions: category.questions.filter(qa => !isGooglePlayApp() || !qa.webOnly),
+            questions: category.questions.filter(qa => !isStoreApp() || !qa.webOnly),
           })).map(category => (
             <section key={category.title} className="doggo-card p-5">
               <h2 className="flex items-center gap-3 text-lg font-semibold text-[#2b2118]">
