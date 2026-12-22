@@ -316,7 +316,7 @@ export default function HelpPage() {
 
         <div className="mt-8 space-y-6">
           {isStoreApp() && <section className="doggo-card p-5">
-            <h2 className="text-lg font-semibold">Account access on Android</h2>
+            <h2 className="text-lg font-semibold">Account access in the app</h2>
             <p className="mt-3 text-sm text-[#5f564d]">{STORE_ACCESS_MESSAGE}</p>
             <p className="mt-2 text-sm text-[#5f564d]">For help with existing access, cancellation, or refunds, email support with your account email. Refresh Settings to check your current plan.</p>
           </section>}
