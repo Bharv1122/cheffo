@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { LegalLayout, Section } from './sharedLayout';
 
-import { isGooglePlayApp } from '../../utils/distribution';
+import { isStoreApp } from '../../utils/distribution';
 
 const SUPPORT_EMAIL = 'support@cheffodoggo.com';
 
@@ -189,7 +189,7 @@ export default function PrivacyPolicyPage() {
           <li><strong>Export your data.</strong> Settings → Download my data exports a JSON file with your account information and records from the app's active database. Browser-local chat history and image caches, provider-held records, and security logs are not included.</li>
           <li><strong>Delete your account.</strong> Follow the <a className="text-[#f97316] underline" href="#delete-account">account-deletion steps above</a>, including the email option if you cannot use the app.</li>
           <li><strong>Correct your data.</strong> Edit dog profiles, recipes, and preferences directly in the app.</li>
-          <li><strong>Cancel your subscription.</strong> {isGooglePlayApp() ? 'Contact support to cancel an existing subscription.' : "Settings → Manage subscription opens Stripe's portal."}</li>
+          <li><strong>Cancel your subscription.</strong> {isStoreApp() ? 'Contact support to cancel an existing subscription.' : "Settings → Manage subscription opens Stripe's portal."}</li>
           <li>
             <strong>Contact us</strong> at <a className="text-[#f97316] underline" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> for
             any privacy question, or to exercise a right not directly self-service in the app.

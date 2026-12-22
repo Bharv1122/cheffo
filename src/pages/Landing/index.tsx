@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { GuestTreat } from '../../components/landing/GuestTreat';
 import type { Recipe } from '../../types/recipe';
-import { isGooglePlayApp, ANDROID_ACCESS_MESSAGE } from '../../utils/distribution';
+import { isStoreApp, STORE_ACCESS_MESSAGE } from '../../utils/distribution';
 
 const SUPPORT_EMAIL = 'support@cheffodoggo.com';
 
@@ -133,7 +133,7 @@ export default function LandingPage() {
   const [guestRecipe, setGuestRecipe] = React.useState<Recipe | null>(null);
   // The Android app shows this same page, minus prices and purchase links
   // (Google Play consumption-only policy). Everything else stays identical.
-  const android = isGooglePlayApp();
+  const android = isStoreApp();
   return (
     <div className={`min-h-screen bg-[#fffbf5]${guestRecipe ? '' : ' pb-24 sm:pb-0'}`}>
       {/* Sticky top nav */}
@@ -338,7 +338,7 @@ export default function LandingPage() {
             Free accounts get one complete treat recipe. Full meals, weekly batches,
             toppers, pantry food recipes, and vet packets are included with Premium.
           </p>
-          <p className="mt-4 text-sm text-[#7f7469]">{ANDROID_ACCESS_MESSAGE}</p>
+          <p className="mt-4 text-sm text-[#7f7469]">{STORE_ACCESS_MESSAGE}</p>
         </div>
       </section>
       ) : (

@@ -1,4 +1,4 @@
-import { isGooglePlayApp, ANDROID_ACCESS_MESSAGE } from '../../utils/distribution';
+import { isStoreApp, STORE_ACCESS_MESSAGE } from '../../utils/distribution';
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ChefHat, Sparkles } from 'lucide-react';
@@ -177,7 +177,7 @@ export default function BowlBuilderPage() {
                 Premium required
               </p>
               <p className="mt-1">
-                {isGooglePlayApp() ? ANDROID_ACCESS_MESSAGE : recipeType === 'treat'
+                {isStoreApp() ? STORE_ACCESS_MESSAGE : recipeType === 'treat'
                   ? "You've already made your free treat recipe. Upgrade to make unlimited recipes."
                   : 'Full meals, batches, toppers, and pantry mode are part of Cheffo Doggo Premium. $8/mo or $59/yr with a 14-day money-back guarantee.'}
               </p>
@@ -186,7 +186,7 @@ export default function BowlBuilderPage() {
 
           {!isPremium && !isGenerationBlocked && recipeType === 'treat' && (
             <p className="rounded-xl border border-[#d6ebda] bg-[#f2fbf4] px-3 py-2 text-xs text-[#4f8f64]">
-              ✨ Free taste: {treatRecipesRemaining} treat recipe remaining.{!isGooglePlayApp() && ' Upgrade for unlimited.'}
+              ✨ Free taste: {treatRecipesRemaining} treat recipe remaining.{!isStoreApp() && ' Upgrade for unlimited.'}
             </p>
           )}
 
@@ -203,7 +203,7 @@ export default function BowlBuilderPage() {
               : paywallLoading
                 ? 'Loading…'
                 : isGenerationBlocked
-                  ? (isGooglePlayApp() ? 'Included with Premium' : 'Upgrade to generate')
+                  ? (isStoreApp() ? 'Included with Premium' : 'Upgrade to generate')
                   : 'Generate Recipe'}
           </Button>
         </div>

@@ -6,7 +6,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useSubscription } from '../../hooks/useSubscription';
 import { supabase } from '../../lib/supabase';
 import { redeemCampaignCode } from '../../lib/campaign';
-import { isGooglePlayApp, requireWebBilling } from '../../utils/distribution';
+import { isStoreApp, requireWebBilling } from '../../utils/distribution';
 import { AndroidAccess } from '../../components/billing/AndroidAccess';
 
 type Plan = 'monthly' | 'yearly';
@@ -44,11 +44,11 @@ export default function PricingPage() {
   // If the user already has premium, redirect them to Settings — no point
   // showing pricing to someone already paying.
   useEffect(() => {
-    if (isPremium && !isGooglePlayApp()) navigate('/settings', { replace: true });
+    if (isPremium && !isStoreApp()) navigate('/settings', { replace: true });
   }, [isPremium, navigate]);
 
   async function startCheckout(plan: Plan) {
-    if (isGooglePlayApp()) return;
+    if (isStoreApp()) return;
     if (!isAuthenticated) {
       navigate(`/signup?redirect=/pricing`);
       return;
@@ -91,7 +91,7 @@ export default function PricingPage() {
     setRedeeming(false);
   }
 
-  if (isGooglePlayApp()) return <main className="min-h-screen bg-[#fffbf5] px-4 py-12"><AndroidAccess /></main>;
+  if (isStoreApp()) return <main className="min-h-screen bg-[#fffbf5] px-4 py-12"><AndroidAccess /></main>;
 
   if (isAuthenticated && subscriptionLoading) {
     return (

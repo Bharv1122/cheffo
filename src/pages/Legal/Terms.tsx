@@ -1,7 +1,7 @@
 import React from 'react';
 import { LegalLayout, Section } from './sharedLayout';
 
-import { isGooglePlayApp, ANDROID_ACCESS_MESSAGE } from '../../utils/distribution';
+import { isStoreApp, STORE_ACCESS_MESSAGE } from '../../utils/distribution';
 
 const SUPPORT_EMAIL = 'support@cheffodoggo.com';
 const GOVERNING_LAW_STATE = 'the State of California';
@@ -49,9 +49,9 @@ export default function TermsPage() {
       </Section>
 
       <Section title="Subscription, billing, and auto-renewal">
-        {isGooglePlayApp() && <p className="mb-3">{ANDROID_ACCESS_MESSAGE}</p>}
+        {isStoreApp() && <p className="mb-3">{STORE_ACCESS_MESSAGE}</p>}
         <ul className="list-disc pl-5 space-y-1">
-          {!isGooglePlayApp() && <li>
+          {!isStoreApp() && <li>
             <strong>Plans and pricing.</strong> Cheffo Doggo Premium is <strong>$8 USD per month</strong> or
             <strong> $59 USD per year</strong>. Prices are exclusive of taxes, which may be added based on your
             jurisdiction.
@@ -62,7 +62,7 @@ export default function TermsPage() {
             subscribing you authorize this recurring charge until you cancel.
           </li>
           <li>
-            <strong>Cancellation.</strong> {isGooglePlayApp() ? 'Contact support to cancel an existing subscription.' : 'You can cancel at any time from Settings → Manage subscription.'} Access
+            <strong>Cancellation.</strong> {isStoreApp() ? 'Contact support to cancel an existing subscription.' : 'You can cancel at any time from Settings → Manage subscription.'} Access
             continues through the end of the current billing period; no further charges occur.
           </li>
           <li>
