@@ -9,7 +9,8 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useSubscription } from '../../hooks/useSubscription';
 import { supabase } from '../../lib/supabase';
 
-import { isStoreApp, STORE_ACCESS_MESSAGE } from '../../utils/distribution';
+import { isIosApp, isStoreApp, STORE_ACCESS_MESSAGE } from '../../utils/distribution';
+import { shareFile } from '../../utils/iosShare';
 import { openBillingPortal } from '../../utils/billingPortal';
 
 const SUPPORT_EMAIL = 'support@cheffodoggo.com';
@@ -38,6 +39,7 @@ export default function SettingsPage() {
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
   const [exportSuccess, setExportSuccess] = useState<string | null>(null);
+  const [readyExport, setReadyExport] = useState<File | null>(null);
 
   const [openingPortal, setOpeningPortal] = useState(false);
   const [portalError, setPortalError] = useState<string | null>(null);
@@ -71,7 +73,16 @@ export default function SettingsPage() {
   const userEmailLower = userEmail.toLowerCase();
   const confirmMatches = deleteConfirmEmail.trim().toLowerCase() === userEmailLower && userEmailLower.length > 0;
 
+  async function saveOnIphone(file: File) {
+    const result = await shareFile(file);
+    setReadyExport(result === 'shared' || result === 'cancelled' ? null : file);
+    if (result === 'shared') setExportSuccess(`${file.name} is ready where you saved it.`);
+    if (result === 'needs-tap') setExportSuccess('Your data is ready. Tap Save my data to choose where it goes.');
+    if (result === 'failed') setExportError('Could not open the share sheet. Please try again.');
+  }
+
   async function handleExport() {
+    if (readyExport) { setExportError(null); await saveOnIphone(readyExport); return; }
     setExporting(true);
     setExportError(null);
     setExportSuccess(null);
@@ -88,6 +99,10 @@ export default function SettingsPage() {
       const disposition = response.headers.get('Content-Disposition') ?? '';
       const fileNameMatch = disposition.match(/filename="([^"]+)"/);
       const fileName = fileNameMatch?.[1] ?? `cheffo-doggo-data-${new Date().toISOString().slice(0, 10)}.json`;
+      if (isIosApp()) {
+        await saveOnIphone(new File([blob], fileName, { type: 'application/json' }));
+        return;
+      }
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement('a');
       anchor.href = url;
@@ -273,7 +288,7 @@ export default function SettingsPage() {
             loading={exporting}
             onClick={handleExport}
           >
-            Download my data
+            {readyExport ? 'Save my data' : 'Download my data'}
           </Button>
         </section>
 

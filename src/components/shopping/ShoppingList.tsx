@@ -1,3 +1,5 @@
+import { isIosApp } from '../../utils/distribution';
+import { shareFile, sharePrintable } from '../../utils/iosShare';
 import React, { useMemo, useState } from 'react';
 import { CheckSquare, Square, Copy, Printer, Download, Check } from 'lucide-react';
 import { Button } from '../ui/Button';
@@ -146,6 +148,14 @@ export function ShoppingList({ items, recipeName }: Props) {
     const text = buildPlainTextExport();
     const fileName = `${(recipeName ?? 'cheffo-doggo-shopping-list').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.txt`;
 
+    if (isIosApp()) {
+      void shareFile(new File([text], fileName, { type: 'text/plain' })).then(result => {
+        if (result === 'shared') { setDownloaded(true); setTimeout(() => setDownloaded(false), 1800); }
+        else if (result !== 'cancelled') alert('Could not open the share sheet. Please try again.');
+      });
+      return;
+    }
+
     const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
@@ -204,6 +214,12 @@ export function ShoppingList({ items, recipeName }: Props) {
       <p class="subtitle">${recipeName ? `${escapeHtml(recipeName)} • ` : ''}${new Date().toLocaleDateString()}</p>
       ${groupedHtml}
     `;
+    if (isIosApp()) {
+      void sharePrintable(portal, `${recipeName ?? 'Cheffo Doggo'} shopping list`).then(result => {
+        if (result === 'failed' || result === 'needs-tap') alert('Could not open the share sheet. Please try again.');
+      });
+      return;
+    }
     document.body.appendChild(portal);
     document.body.classList.add(PRINT_PORTAL_ID);
 

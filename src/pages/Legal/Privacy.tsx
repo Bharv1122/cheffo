@@ -29,7 +29,7 @@ export default function PrivacyPolicyPage() {
   }, []);
 
   return (
-    <LegalLayout title="Privacy Policy" effectiveDate="September 23, 2026">
+    <LegalLayout title="Privacy Policy" effectiveDate="December 25, 2026">
       <Section title="Summary">
         <p>
           Cheffo Doggo helps you cook homemade meals for your dog. To do that, we collect the minimum information
@@ -128,7 +128,7 @@ export default function PrivacyPolicyPage() {
           <li><strong>Stripe</strong> — subscription billing and payment processing. Handles all card data directly.</li>
           <li><strong>Unsplash</strong> — serves fallback food photos directly to your browser. See its <a className="text-[#f97316] underline" href="https://unsplash.com/privacy">privacy policy</a> for its processing of image requests.</li>
           <li><strong>Resend</strong> — transactional email (vet-approval emails, password reset).</li>
-          <li><strong>Our AI service providers</strong> — process assistant messages and relevant dog-profile information to generate replies, and recipe descriptions and ingredients to generate artwork. Provider processing and retention are governed by the terms applicable to the configured service.</li>
+          <li><strong>Our AI service provider, Google (Gemini API)</strong> — processes assistant messages and relevant dog-profile information to generate replies, and recipe descriptions and ingredients to generate artwork. In the iPhone app we ask for your permission before anything is sent. Provider processing and retention are governed by the terms applicable to the configured service.</li>
           <li><strong>Your browser or device's speech service</strong> — handles optional voice recognition and spoken playback. Processing may happen on your device or remotely, depending on that service and your settings; its privacy terms also apply.</li>
         </ul>
         <p>We do not sell your data. We do not share data with advertisers.</p>
