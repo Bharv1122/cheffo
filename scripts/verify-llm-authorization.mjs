@@ -5,7 +5,8 @@ import { registerHooks } from 'node:module';
 const stub = `
 export function getUserClient() { return {auth: {getUser: async () => globalThis.__cheffoTest.auth}}; }
 export function getSupabaseAdmin() { return {
-  from() { return {select() { return {eq() { return {async maybeSingle() {
+  from(table) { return {select() { return {eq() { return {async maybeSingle() {
+    if (table === 'apple_memberships') return globalThis.__cheffoTest.apple;
     if (globalThis.__cheffoTest.subThrow) throw new Error('test subscription outage');
     return globalThis.__cheffoTest.subscription;
   }}}}}}; },
@@ -30,6 +31,7 @@ async function check(name, changes, expectedStatus, image = false, authenticated
   globalThis.__cheffoTest = {
     auth: {data: {user: {id: 'unit-user', app_metadata: {cheffo_adult_confirmed: true}}}, error: null},
     subscription: {data: {status: 'active'}, error: null},
+    apple: {data: null, error: null},
     quota: {data: [{allowed: true}], error: null}, quotaCalls: 0,
     ...changes,
   };
@@ -54,6 +56,11 @@ await check('exhausted quota denied', {quota: {data: [{allowed: false}], error: 
 for (const status of ['active', 'trialing', 'past_due']) await check(`${status} entitlement accepted`, {subscription: {data: {status}, error: null}}, 200);
 await check('expired campaign denied', {subscription: {data: {status: 'active', campaign_code: '3dayfree', campaign_trial_end: '2000-01-01'}, error: null}}, 403);
 await check('valid campaign accepted', {subscription: {data: {status: 'trialing', campaign_code: '3dayfree', campaign_trial_end: '2100-01-01'}, error: null}}, 200);
+const noStripe = {subscription: {data: null, error: null}};
+await check('running Apple subscription accepted', {...noStripe, apple: {data: {expires_at: '2100-01-01T00:00:00Z'}, error: null}}, 200);
+await check('ended Apple subscription denied', {...noStripe, apple: {data: {expires_at: '2000-01-01T00:00:00Z'}, error: null}}, 403);
+await check('Apple row without a purchase denied', {...noStripe, apple: {data: {expires_at: null}, error: null}}, 403);
+await check('Apple lookup error fails closed', {...noStripe, apple: {data: null, error: {message: 'test outage'}}}, 503);
 await check('free image requests cannot bypass entitlement', {subscription: {data: null, error: null}}, 403, true);
 await check('premium image generation accepted', {}, 200, true);
 await check('image quota outage fails closed', {quotaThrow: true}, 503, true);
@@ -67,4 +74,4 @@ for (const [name, user] of [
 ]) {
   for (const image of [false,true]) await check(name, {auth:{data:{user},error:null},requestBody:JSON.stringify({adult_confirmed:true,app_metadata:{cheffo_adult_confirmed:true}})}, 403, image);
 }
-console.log('LLM authorization verified: 29 auth, entitlement, outage and quota cases; denied requests never reach the paid provider.');
+console.log('LLM authorization verified: 33 auth, entitlement, outage and quota cases; denied requests never reach the paid provider.');

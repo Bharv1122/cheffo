@@ -307,6 +307,27 @@ export type Database = {
         };
         Relationships: [];
       };
+      apple_memberships: {
+        Row: {
+          user_id: string;
+          account_token: string;
+          original_transaction_id: string | null;
+          product_id: string | null;
+          environment: string | null;
+          expires_at: string | null;
+          checked_at: string | null;
+          created_at: string;
+        };
+        Insert: { user_id: string };
+        Update: {
+          original_transaction_id?: string | null;
+          product_id?: string | null;
+          environment?: string | null;
+          expires_at?: string | null;
+          checked_at?: string | null;
+        };
+        Relationships: [];
+      };
       llm_usage: {
         Row: {
           user_id: string;

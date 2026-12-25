@@ -155,6 +155,12 @@ export default async function handler(req: Request): Promise<Response> {
   const priceId = plan === 'monthly' ? monthlyPriceId : yearlyPriceId;
 
   try {
+    const { data: apple, error: appleError } = await getSupabaseAdmin()
+      .from('apple_memberships').select('expires_at').eq('user_id', user.id).maybeSingle();
+    if (appleError) throw new Error('Apple membership lookup failed');
+    if (apple?.expires_at && Date.parse(apple.expires_at) > Date.now()) {
+      return jsonResponse(409, { error: 'You already have Premium through Apple. Manage it in Subscriptions in your Apple Account.' });
+    }
     const customerId = await getOrCreateCustomer(user.id, user.email!, secretKey);
     const session = await stripeApi<StripeCheckoutSession>(
       '/checkout/sessions',
