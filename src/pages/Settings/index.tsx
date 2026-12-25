@@ -9,7 +9,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useSubscription } from '../../hooks/useSubscription';
 import { supabase } from '../../lib/supabase';
 
-import { isIosApp, isStoreApp, STORE_ACCESS_MESSAGE } from '../../utils/distribution';
+import { isIosApp, isStoreApp, sellsThroughApple, STORE_ACCESS_MESSAGE } from '../../utils/distribution';
 import { shareFile } from '../../utils/iosShare';
 import { openBillingPortal } from '../../utils/billingPortal';
 
@@ -30,7 +30,7 @@ export default function SettingsPage() {
   const navigate = useNavigate();
   const {
     statusLabel: subscriptionStatusLabel,
-    isPremium,
+    isPremium, isApplePremium,
     billingProblem,
     refresh: refreshSubscription,
   } = useSubscription();
@@ -177,7 +177,18 @@ export default function SettingsPage() {
               {portalError}
             </p>
           )}
-          {isStoreApp() ? (
+          {isApplePremium ? (
+            <div className="mt-2 text-sm text-[#6f6459]">
+              <p>You have Premium through Apple. To change or cancel it, open Settings on your iPhone, tap your name, then Subscriptions.</p>
+              {sellsThroughApple() && <Button className="mt-4" variant="secondary" onClick={() => navigate('/pricing')}>Manage Apple subscription</Button>}
+            </div>
+          ) : sellsThroughApple() ? (
+            <div className="mt-2 text-sm text-[#6f6459]">
+              <p>{isPremium ? 'Your account includes Premium from our website. For billing help, email support.' : STORE_ACCESS_MESSAGE}</p>
+              <Button className="mt-4" icon={<Star size={16} />} onClick={() => navigate('/pricing')}>{isPremium ? 'View Premium' : 'See Premium plans'}</Button>
+              {isPremium && <a className="mt-3 block text-[#a34c11] underline" href={`mailto:${SUPPORT_EMAIL}?subject=Cancel%20existing%20subscription`}>Contact support to cancel an existing subscription</a>}
+            </div>
+          ) : isStoreApp() ? (
             <div className="mt-2 text-sm text-[#6f6459]">
               <p>{STORE_ACCESS_MESSAGE}</p>
               <a className="mt-3 inline-block text-[#a34c11] underline" href={`mailto:${SUPPORT_EMAIL}?subject=Cancel%20existing%20subscription`}>Contact support to cancel an existing subscription</a>
@@ -356,6 +367,11 @@ export default function SettingsPage() {
         <p className="mt-3 text-sm text-[#6f6459]">
           To confirm, type your email exactly: <span className="font-semibold text-[#2b2118]">{userEmail}</span>
         </p>
+        {isApplePremium && (
+          <p className="mt-3 rounded-xl border border-[#f4ddc1] bg-[#fff8ee] px-3 py-2 text-sm text-[#7e6b54]">
+            Deleting your account does not cancel your Apple subscription. Cancel it first: open Settings on your iPhone, tap your name, then Subscriptions.
+          </p>
+        )}
         <div className="mt-3">
           <Input
             type="email"

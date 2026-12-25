@@ -166,9 +166,20 @@ export default async function handler(req: Request): Promise<Response> {
           sub?.campaign_code === '3dayfree' &&
           Boolean(sub.campaign_trial_end) &&
           Date.parse(sub.campaign_trial_end as string) > Date.now();
-        const isPremium = sub?.campaign_code
+        let isPremium = sub?.campaign_code
           ? activeCampaign
           : sub?.status === 'active' || sub?.status === 'trialing' || sub?.status === 'past_due';
+        if (!isPremium) {
+          // Premium bought in the iPhone app lives in its own table. Matches
+          // isApplePremium in useSubscription.
+          const { data: apple, error: appleError } = await getSupabaseAdmin()
+            .from('apple_memberships').select('expires_at').eq('user_id', auth.userId).maybeSingle();
+          if (appleError) {
+            console.error('[llm] apple access check failed:', appleError.message);
+            return jsonError(503, 'Could not verify your account access. Please try again shortly.');
+          }
+          isPremium = Boolean(apple?.expires_at) && Date.parse(apple!.expires_at as string) > Date.now();
+        }
         if (!isPremium) {
           return jsonError(
             403,

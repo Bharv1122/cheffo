@@ -46,6 +46,9 @@ export interface BillingProblem {
   body: string;
 }
 
+// Sent after an Apple purchase is confirmed so open screens unlock right away.
+export const PREMIUM_CHANGED_EVENT = 'cheffo:premium-changed';
+
 export interface UseSubscriptionResult {
   subscription: SubscriptionRow | null;
   loading: boolean;
@@ -53,6 +56,8 @@ export interface UseSubscriptionResult {
   // True iff the user has paid access right now — active, trialing, or inside
   // the past_due dunning grace window.
   isPremium: boolean;
+  // Premium bought in the iPhone app. Apple bills it, so Stripe screens don't apply.
+  isApplePremium: boolean;
   // Convenience: e.g. "Active", "Past due", "Canceled — access ends Jun 12".
   statusLabel: string;
   // Set when the user's card needs attention; null otherwise. Drives the
@@ -134,6 +139,8 @@ export function useSubscription(): UseSubscriptionResult {
   // `isPremium` is still false. Consumers (the paywall) must be able to tell
   // "not premium" apart from "not loaded yet" — otherwise a premium user is
   // briefly treated as free and the upgrade modal fires on their first click.
+  const [appleExpiresAt, setAppleExpiresAt] = useState<string | null>(null);
+  const [isApplePremium, setIsApplePremium] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const mountedRef = useRef(true);
@@ -148,6 +155,8 @@ export function useSubscription(): UseSubscriptionResult {
   const load = useCallback(async () => {
     if (!userId || !supabase) {
       setSubscription(null);
+      setAppleExpiresAt(null);
+      setIsApplePremium(false);
       setLoading(false);
       setError(null);
       return;
@@ -155,12 +164,14 @@ export function useSubscription(): UseSubscriptionResult {
     setLoading(true);
     setError(null);
     try {
-      const { data, error: queryError } = await supabase
-        .from('subscriptions')
-        .select('*')
-        .eq('user_id', userId)
-        .maybeSingle();
+      const [{ data, error: queryError }, apple] = await Promise.all([
+        supabase.from('subscriptions').select('*').eq('user_id', userId).maybeSingle(),
+        supabase.from('apple_memberships').select('expires_at').eq('user_id', userId).maybeSingle(),
+      ]);
       if (!mountedRef.current) return;
+      const expiresAt = apple.data?.expires_at ?? null;
+      setAppleExpiresAt(expiresAt);
+      setIsApplePremium(expiresAt !== null && Date.parse(expiresAt) > Date.now());
       if (queryError) {
         // A missing row is the normal "never subscribed" case — `maybeSingle`
         // returns data=null, error=null. Any other error is real.
@@ -182,15 +193,25 @@ export function useSubscription(): UseSubscriptionResult {
     return () => window.clearTimeout(timeoutId);
   }, [load]);
 
+  useEffect(() => {
+    const onChange = () => void load();
+    window.addEventListener(PREMIUM_CHANGED_EVENT, onChange);
+    return () => window.removeEventListener(PREMIUM_CHANGED_EVENT, onChange);
+  }, [load]);
+
   const isPremium = useMemo(() => {
+    if (isApplePremium) return true;
     if (!subscription) return false;
     if (subscription.campaign_code) return hasActiveCampaignTrial(subscription);
     return (
       PREMIUM_STATUSES.has(subscription.status) || GRACE_STATUSES.has(subscription.status)
     );
-  }, [subscription]);
+  }, [subscription, isApplePremium]);
 
-  const statusLabel = useMemo(() => statusToLabel(subscription), [subscription]);
+  const statusLabel = useMemo(
+    () => (isApplePremium && appleExpiresAt ? `Premium through Apple, until ${new Date(appleExpiresAt).toLocaleDateString()}` : statusToLabel(subscription)),
+    [subscription, isApplePremium, appleExpiresAt],
+  );
   const billingProblem = useMemo(() => describeBillingProblem(subscription), [subscription]);
 
   return {
@@ -198,6 +219,7 @@ export function useSubscription(): UseSubscriptionResult {
     loading,
     error,
     isPremium,
+    isApplePremium,
     statusLabel,
     billingProblem,
     refresh: load,

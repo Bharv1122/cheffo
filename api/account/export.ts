@@ -34,13 +34,14 @@ export default async function handler(req: Request): Promise<Response> {
   // All user-owned tables read in parallel. RLS scopes each query to the
   // calling user, so even if a column filter were missing here we'd still only
   // see this user's rows.
-  const [profiles, recipes, preferences, approvals, llmUsage, subscriptions, reports] = await Promise.all([
+  const [profiles, recipes, preferences, approvals, llmUsage, subscriptions, appleMembership, reports] = await Promise.all([
     userClient.from('dog_profiles').select('*'),
     userClient.from('saved_recipes').select('*'),
     userClient.from('user_preferences').select('*'),
     userClient.from('approvals').select('*'),
     userClient.from('llm_usage').select('*'),
     userClient.from('subscriptions').select('*'),
+    userClient.from('apple_memberships').select('*'),
     // Reports are private to the service role; always scope this export to the verified user.
     getSupabaseAdmin().from('ai_content_reports').select('*').eq('user_id', user.id),
   ]);
@@ -65,8 +66,9 @@ export default async function handler(req: Request): Promise<Response> {
     approvals: approvals.data ?? [],
     llmUsage: llmUsage.data ?? [],
     subscriptions: subscriptions.data ?? [],
+    appleMembership: appleMembership.data ?? [],
     contentReports: reports.data ?? [],
-    errors: [profiles.error, recipes.error, preferences.error, approvals.error, llmUsage.error, subscriptions.error, reports.error]
+    errors: [profiles.error, recipes.error, preferences.error, approvals.error, llmUsage.error, subscriptions.error, appleMembership.error, reports.error]
       .filter((e): e is Exclude<typeof e, null> => Boolean(e))
       .map(e => ({ message: e.message, code: e.code })),
   };
