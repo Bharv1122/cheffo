@@ -1,3 +1,5 @@
+import { isIosApp } from '../../utils/distribution';
+import { printOrShare } from '../../utils/iosShare';
 import React, { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ChefHat, ChevronDown, Heart, Printer, ShoppingBag, ShoppingCart, ExternalLink, ShieldAlert, ShieldCheck, Package, RefreshCw } from 'lucide-react';
@@ -781,7 +783,7 @@ export default function RecipeDetailPage() {
                 <ChefHat size={18} className="mr-2" />
                 Start Cooking Mode
               </Button>
-              <Button variant="secondary" onClick={() => window.print()}>
+              <Button variant="secondary" onClick={() => { if (isIosApp()) void printOrShare(recipe.name); else window.print(); }}>
                 <Printer size={18} className="mr-2" />
                 Print Recipe
               </Button>

@@ -7,6 +7,7 @@ import { Button } from '../../components/ui/Button';
 import { useAuth } from '../../contexts/AuthContext';
 import { SHORT_VET_DISCLAIMER } from '../../utils/safetyValidator';
 import { trackFunnelEvent } from '../../lib/funnelAnalytics';
+import { isIosApp } from '../../utils/distribution';
 
 export default function SignupPage() {
   const { signUp, isAuthenticated, isSupabaseEnabled } = useAuth();
@@ -113,7 +114,8 @@ export default function SignupPage() {
           required
         />
 
-        <Input
+        {/* Apple guideline 3.1.1: an iPhone app may not unlock features with codes. */}
+        {!isIosApp() && <Input
           type="text"
           label="Community code (optional)"
           placeholder="Enter code"
@@ -121,7 +123,7 @@ export default function SignupPage() {
           onChange={event => setCampaignCode(event.target.value.toUpperCase())}
           autoComplete="off"
           hint="Use 3DAYFREE for 3 days of full Premium. No credit card required."
-        />
+        />}
 
         {/* Confirm-password removed (conversion killer, Beth-approved — same
             call as Recipe Reborn); the show/hide toggle covers typo safety. */}

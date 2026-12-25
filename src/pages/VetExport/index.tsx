@@ -1,4 +1,5 @@
-import { isStoreApp, STORE_ACCESS_MESSAGE } from '../../utils/distribution';
+import { isIosApp, isStoreApp, STORE_ACCESS_MESSAGE } from '../../utils/distribution';
+import { printOrShare } from '../../utils/iosShare';
 import React, { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Check, Copy, Mail, Printer, Sparkles, Star } from 'lucide-react';
@@ -191,7 +192,7 @@ export default function VetExportPage() {
                 Email Vet
               </Button>
             </a>
-            <Button size="sm" icon={<Printer size={15} />} onClick={() => window.print()}>
+            <Button size="sm" icon={<Printer size={15} />} onClick={() => { if (isIosApp()) void printOrShare(`Vet review - ${recipe.name}`); else window.print(); }}>
               Print
             </Button>
           </div>
