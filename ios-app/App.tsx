@@ -5,6 +5,7 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 import appConfig from './app.json';
 import { HOME, classifyNavigation } from './navigation';
+import { logo } from './images';
 import { parseStoreMessage, storeEventScript } from './store';
 
 type Receipt = { signed: string; id: string };
@@ -75,7 +76,7 @@ export default function App() {
         />
         {failed && (
           <View style={styles.cover} accessibilityLiveRegion="polite">
-            <Image source={require('./assets/store-icon.png')} style={styles.logo} accessible={false} />
+            <Image source={logo} style={styles.logo} accessible={false} />
             <Text accessibilityRole="header" style={styles.title}>You're offline</Text>
             <Text style={styles.body}>Cheffo Doggo needs a connection. Your dogs and saved recipes are safe in your account.</Text>
             <Pressable accessibilityRole="button" onPress={retry} style={styles.button}><Text style={styles.buttonText}>Try again</Text></Pressable>
@@ -89,7 +90,7 @@ export default function App() {
 function Splash() {
   return (
     <View style={styles.cover}>
-      <Image source={require('./assets/store-icon.png')} style={styles.logo} accessible={false} />
+      <Image source={logo} style={styles.logo} accessible={false} />
       <ActivityIndicator accessibilityLabel="Loading Cheffo Doggo" color="#a34c11" />
     </View>
   );

@@ -49,8 +49,7 @@ export default function PricingPage() {
   }, [isPremium, navigate]);
 
   async function startCheckout(plan: Plan) {
-    if (sellsThroughApple()) return <main className="min-h-screen bg-[#fffbf5] px-4 py-8"><ApplePlans /></main>;
-  if (isStoreApp()) return;
+    if (isStoreApp()) return;
     if (!isAuthenticated) {
       navigate(`/signup?redirect=/pricing`);
       return;
@@ -93,6 +92,7 @@ export default function PricingPage() {
     setRedeeming(false);
   }
 
+  if (sellsThroughApple()) return <main className="min-h-screen bg-[#fffbf5] px-4 py-8"><ApplePlans /></main>;
   if (isStoreApp()) return <main className="min-h-screen bg-[#fffbf5] px-4 py-12"><AndroidAccess /></main>;
 
   if (isAuthenticated && subscriptionLoading) {
