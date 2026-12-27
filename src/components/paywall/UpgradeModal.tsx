@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Sparkles, Check } from 'lucide-react';
 import { Modal } from '../ui/Modal';
 import { Button } from '../ui/Button';
-import { isStoreApp, STORE_ACCESS_MESSAGE } from '../../utils/distribution';
+import { isStoreApp, sellsThroughApple, STORE_ACCESS_MESSAGE } from '../../utils/distribution';
 import type { PaywallFeature } from '../../hooks/usePaywall';
 
 interface UpgradeModalProps {
@@ -43,7 +43,8 @@ const HIGHLIGHTS = [
 export function UpgradeModal({ open, onClose, feature }: UpgradeModalProps) {
   const navigate = useNavigate();
   const android = isStoreApp();
-  const headline = android
+  const accessOnly = android && !sellsThroughApple();
+  const headline = accessOnly
     ? `${feature ? ANDROID_FEATURE_NAMES[feature] : 'This feature'} ${feature === 'treat' ? 'are' : 'is'} included with Premium accounts`
     : feature ? FEATURE_HEADLINES[feature] : 'Upgrade to Cheffo Doggo Premium';
 
@@ -65,7 +66,7 @@ export function UpgradeModal({ open, onClose, feature }: UpgradeModalProps) {
               navigate('/pricing');
             }}
           >
-            {android ? 'View account access' : 'See plans'}
+            {accessOnly ? 'View account access' : 'See plans'}
           </Button>
         </div>
       }

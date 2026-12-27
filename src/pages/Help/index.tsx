@@ -219,7 +219,8 @@ const CATEGORIES: Category[] = [
         a: (
           <p>
             Email <a href={`mailto:${SUPPORT_EMAIL}`} className="text-[#f97316] underline">{SUPPORT_EMAIL}</a> within 14 days of your initial
-            purchase with your account email. We'll refund the full amount. No questions asked.
+            purchase on our website with your account email. We'll refund the full amount. No questions asked. If you subscribed in the
+            iPhone app, Apple handles the refund: go to reportaproblem.apple.com.
           </p>
         ),
       },

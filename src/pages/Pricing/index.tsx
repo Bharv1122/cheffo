@@ -6,8 +6,9 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useSubscription } from '../../hooks/useSubscription';
 import { supabase } from '../../lib/supabase';
 import { redeemCampaignCode } from '../../lib/campaign';
-import { isStoreApp, requireWebBilling } from '../../utils/distribution';
+import { isStoreApp, requireWebBilling, sellsThroughApple } from '../../utils/distribution';
 import { AndroidAccess } from '../../components/billing/AndroidAccess';
+import { ApplePlans } from '../../components/billing/ApplePlans';
 
 type Plan = 'monthly' | 'yearly';
 
@@ -91,6 +92,7 @@ export default function PricingPage() {
     setRedeeming(false);
   }
 
+  if (sellsThroughApple()) return <main className="min-h-screen bg-[#fffbf5] px-4 py-8"><ApplePlans /></main>;
   if (isStoreApp()) return <main className="min-h-screen bg-[#fffbf5] px-4 py-12"><AndroidAccess /></main>;
 
   if (isAuthenticated && subscriptionLoading) {

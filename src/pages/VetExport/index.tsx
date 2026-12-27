@@ -1,4 +1,4 @@
-import { isIosApp, isStoreApp, STORE_ACCESS_MESSAGE } from '../../utils/distribution';
+import { isIosApp, isStoreApp, sellsThroughApple, STORE_ACCESS_MESSAGE } from '../../utils/distribution';
 import { printOrShare } from '../../utils/iosShare';
 import React, { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -115,7 +115,7 @@ export default function VetExportPage() {
             </p>
             <div className="mt-5 flex flex-wrap justify-center gap-2">
               <Button variant="secondary" onClick={() => navigate(`/recipes/${id}`)}>Back to recipe</Button>
-              <Button icon={<Star size={16} />} onClick={() => navigate('/pricing')}>{isStoreApp() ? 'View account access' : 'See plans'}</Button>
+              <Button icon={<Star size={16} />} onClick={() => navigate('/pricing')}>{isStoreApp() && !sellsThroughApple() ? 'View account access' : 'See plans'}</Button>
             </div>
           </section>
         </PageWrapper>

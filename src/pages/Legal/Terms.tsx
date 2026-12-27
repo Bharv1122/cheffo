@@ -66,6 +66,12 @@ export default function TermsPage() {
             continues through the end of the current billing period; no further charges occur.
           </li>
           <li>
+            <strong>Subscriptions bought in the iPhone app.</strong> Apple bills these to your Apple Account at the
+            price shown before you confirm. They renew automatically unless you cancel at least 24 hours before the
+            period ends, in Subscriptions in your Apple Account. Apple handles refunds for them, so the money-back
+            guarantee below covers website purchases only.
+          </li>
+          <li>
             <strong>14-day money-back guarantee.</strong> If you're not satisfied within 14 days of your initial
             Premium purchase, email <a className="text-[#f97316] underline" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>{' '}
             for a full refund. No questions asked. This guarantee applies to your first purchase only.

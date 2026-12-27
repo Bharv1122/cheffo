@@ -126,6 +126,7 @@ export default function PrivacyPolicyPage() {
           <li><strong>Supabase</strong> — database hosting and authentication. Stores your account, dog profiles, recipes, and approvals.</li>
           <li><strong>Vercel</strong> — application hosting, serverless functions, cookieless aggregate page analytics, and Speed Insights performance measurements.</li>
           <li><strong>Stripe</strong> — subscription billing and payment processing. Handles all card data directly.</li>
+          <li><strong>Apple</strong> — processes subscriptions bought in the iPhone app. We receive the plan, its status and dates, and a purchase identifier, never your card details.</li>
           <li><strong>Unsplash</strong> — serves fallback food photos directly to your browser. See its <a className="text-[#f97316] underline" href="https://unsplash.com/privacy">privacy policy</a> for its processing of image requests.</li>
           <li><strong>Resend</strong> — transactional email (vet-approval emails, password reset).</li>
           <li><strong>Our AI service provider, Google (Gemini API)</strong> — processes assistant messages and relevant dog-profile information to generate replies, and recipe descriptions and ingredients to generate artwork. In the iPhone app we ask for your permission before anything is sent. Provider processing and retention are governed by the terms applicable to the configured service.</li>

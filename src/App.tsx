@@ -2,6 +2,7 @@ import React, { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { BottomNav } from './components/layout/BottomNav';
 import { AccountScope } from './components/auth/AccountScope';
+import { AppleSync } from './components/billing/AppleSync';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
 import { useAuth } from './contexts/AuthContext';
 import { recordReturnVisit } from './lib/funnelAnalytics';
@@ -247,7 +248,7 @@ function AppLayout() {
 export default function App() {
   return (
     <BrowserRouter>
-      <AccountScope><AppLayout /></AccountScope>
+      <AccountScope><AppleSync /><AppLayout /></AccountScope>
     </BrowserRouter>
   );
 }

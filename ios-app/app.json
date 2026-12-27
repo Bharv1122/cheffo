@@ -1,0 +1,22 @@
+{
+  "expo": {
+    "name": "Cheffo Doggo",
+    "slug": "cheffo-doggo-ios-preview",
+    "owner": "reciperebornmobile",
+    "version": "1.0.0",
+    "platforms": ["ios"],
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "icon": "./assets/store-icon.png",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.cheffodoggo.app",
+      "buildNumber": "3",
+      "infoPlist": {
+        "NSMicrophoneUsageDescription": "Lets you control Cooking Mode with your voice, for example by saying next step.",
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "extra": { "eas": { "projectId": "09ccb7cb-0070-467d-92b8-e3bcc1abdae6" } }
+  }
+}
